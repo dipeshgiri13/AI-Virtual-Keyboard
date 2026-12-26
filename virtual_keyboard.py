@@ -1,11 +1,14 @@
 import cv2
 import cvzone
 import numpy as np
+from cvzone.HandTrackingModule import HandDetector
 
 cameraPort = 0
 cap = cv2.VideoCapture(cameraPort, cv2.CAP_DSHOW)
 cap.set(3, 1280)
 cap.set(4, 720)
+
+detector = HandDetector(detectionCon=0.5, minTrackCon=0.5, maxHands=2)
 
 keys = [
     ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
@@ -43,6 +46,15 @@ def drawAll(img, btnList):
     return img
 
 
+def ema_point(prev, curr, alpha):
+    if prev is None:
+        return (float(curr[0]), float(curr[1]))
+    return (
+        alpha * curr[0] + (1.0 - alpha) * prev[0],
+        alpha * curr[1] + (1.0 - alpha) * prev[1],
+    )
+
+
 buttonList = []
 for i in range(len(keys)):
     for j, key in enumerate(keys[i]):
@@ -50,12 +62,33 @@ for i in range(len(keys)):
 buttonList.append(Button([50, 350], "CAPS", [180, 80]))
 buttonList.append(Button([250, 350], "SPACE", [780, 80]))
 
+smooth_alpha = 0.55
+smooth_idx = None
+
 while True:
     success, img = cap.read()
     if not success or img is None:
         continue
     img = cv2.flip(img, 1)
+
+    hands, img = detector.findHands(img)
+    lmList = hands[0]["lmList"] if hands else []
     img = drawAll(img, buttonList)
+
+    if len(lmList) > 12:
+        smooth_idx = ema_point(smooth_idx, lmList[8][:2], smooth_alpha)
+        ix, iy = int(round(smooth_idx[0])), int(round(smooth_idx[1]))
+        cv2.circle(img, (ix, iy), 8, (255, 0, 255), -1)
+
+        for button in buttonList:
+            x, y = button.pos
+            w, h = button.size
+            if (x < ix < x + w) and (y < iy < y + h):
+                cv2.rectangle(img, button.pos, (x + w, y + h), (175, 0, 175), cv2.FILLED)
+                draw_button_text(img, button, button.text)
+                break
+    else:
+        smooth_idx = None
 
     cv2.imshow("Image", img)
     key = cv2.waitKey(1) & 0xFF
