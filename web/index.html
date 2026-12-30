@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Virtual Keyboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>AI Virtual Keyboard</h1>
+      <p class="subtitle">
+        Point with your <strong>index finger</strong> to hover, and bring your
+        <strong>middle finger</strong> close to click.
+      </p>
+    </header>
+
+    <div class="controls">
+      <button id="startBtn" class="btn primary">Start Camera</button>
+      <button id="copyBtn" class="btn">Copy Text</button>
+      <button id="clearBtn" class="btn">Clear</button>
+      <span id="status" class="status">Loading hand tracking model...</span>
+    </div>
+
+    <div class="stage">
+      <video id="webcam" autoplay playsinline muted></video>
+      <canvas id="canvas" width="1280" height="720"></canvas>
+    </div>
+
+    <section class="output-bar">
+      <label for="typedOutput">Typed Output:</label>
+      <input id="typedOutput" type="text" readonly placeholder="Your typed text will appear here..." />
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
